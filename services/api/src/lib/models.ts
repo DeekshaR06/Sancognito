@@ -21,3 +21,9 @@ export interface AssignmentItem extends Item {
   giverId: string; recipientId: string; drawVersion: number; giftStatus: GiftStatus; updatedAt: string;
   gsi1pk: string; gsi1sk: string; // lookup by recipient (used for the reveal)
 }
+export interface PreviewItem extends Item {
+  previewId: string; baseStateVersion: number;
+  assignments: { giverId: string; recipientId: string; giftStatus: GiftStatus }[];
+  expiresAtIso: string; expiresAt: number; // expiresAt = epoch seconds, used by DynamoDB TTL
+}
+export interface NotificationItem extends Item { id: string; type: string; message: string; createdAt: string }

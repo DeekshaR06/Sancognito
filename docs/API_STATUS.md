@@ -10,6 +10,7 @@ Last updated: 18 Dec 2026. Anything not marked BUILT returns `501 NOT_IMPLEMENTE
 | GET/PUT /events/{id}/me/profile, GET /events/{id}/members | BUILT (deploying) |
 | close-registration, draw/preview, draw | BUILT. Real matching engine is now in packages/matching (draw tests use a stand-in; demo-data test uses the real engine) |
 | my-assignment, my-assignment/status, organizer-summary | BUILT (deploying) |
-| withdraw, participants/{id}/remove, recovery/preview, commit, cancel | PLANNED 19 Dec |
-| reveal, my-reveal, me/notifications, me/santa-view | PLANNED 19 Dec |
-| close, DELETE event, DELETE me | PLANNED 20 Dec (P1) |
+| withdraw, participants/{id}/remove, recovery/preview, commit, cancel | BUILT (tested with the real engine; deploying) |
+| reveal, my-reveal, me/notifications, me/santa-view | BUILT (deploying) |
+| POST close | BUILT (deploying) |
+| DELETE event, DELETE me | PLANNED 20 Dec (P1) |

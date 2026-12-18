@@ -3,13 +3,17 @@
 //   $env:API_URL="https://....amazonaws.com"; $env:USER_POOL_CLIENT_ID="..."; $env:TEST_USER_PASSWORD="..."
 //   node scripts/seed-demo.mjs            (create event, invite, join, profiles, preview)
 //   node scripts/seed-demo.mjs --draw     (also close registration and draw)
+//   node scripts/seed-demo.mjs --rescue   (also: purchases, Hari withdraws, Santa Rescue preview and confirm)
+//   node scripts/seed-demo.mjs --reveal   (also: final reveal; needs $env:REVEAL_DATE="2026-12-18" or earlier, i.e. today or before)
 import { readFileSync } from "node:fs";
 import { CognitoIdentityProviderClient, InitiateAuthCommand } from "@aws-sdk/client-cognito-identity-provider";
 
 const people = JSON.parse(readFileSync(new URL("./demo-people.json", import.meta.url), "utf8"));
 const { API_URL, USER_POOL_CLIENT_ID, TEST_USER_PASSWORD, AWS_REGION = "ap-south-1", REVEAL_DATE = "2026-12-20" } = process.env;
 if (!API_URL || !USER_POOL_CLIENT_ID || !TEST_USER_PASSWORD) { console.error("Set API_URL, USER_POOL_CLIENT_ID and TEST_USER_PASSWORD first."); process.exit(1); }
-const doDraw = process.argv.includes("--draw");
+const doRescue = process.argv.includes("--rescue");
+const doReveal = process.argv.includes("--reveal");
+const doDraw = process.argv.includes("--draw") || doRescue || doReveal;
 const cognito = new CognitoIdentityProviderClient({ region: AWS_REGION });
 
 async function signIn(name) {
@@ -71,5 +75,42 @@ if (doDraw) {
     const a = await api(users[p.name], "GET", `/events/${eventId}/my-assignment`);
     console.log(`  ${p.name.padEnd(7)} gives to ${a.recipient.displayName} (${a.giftStatus})`);
   }
+}
+let active = people.map((p) => p.name);
+if (doRescue) {
+  const before = {};
+  for (const n of active) before[n] = (await api(users[n], "GET", `/events/${eventId}/my-assignment`)).recipient.displayName;
+  const step = (n, g) => api(users[n], "PATCH", `/events/${eventId}/my-assignment/status`, { giftStatus: g });
+  await step("Asha", "PURCHASED"); await step("Bhavya", "PURCHASED"); await step("Chetan", "PURCHASED"); await step("Chetan", "SHIPPED");
+  console.log("gifts: Asha and Bhavya purchased, Chetan shipped");
+  const leaver = "Hari";
+  console.log(`${leaver} withdraws ->`, JSON.stringify(await api(users[leaver], "POST", `/events/${eventId}/withdraw`)));
+  active = active.filter((n) => n !== leaver);
+  const prev = await api(organizer, "POST", `/events/${eventId}/recovery/preview`);
+  console.log("recovery preview (organizer sees counts only):", JSON.stringify(prev));
+  if (!prev.feasible) {
+    console.log("Recovery is impossible (" + prev.reason + "). The old draw is kept.");
+  } else {
+    const c = await api(organizer, "POST", `/events/${eventId}/recovery/commit`, { previewId: prev.previewId });
+    console.log("recovery published, draw version", c.drawVersion);
+    for (const n of active) {
+      const a = await api(users[n], "GET", `/events/${eventId}/my-assignment`);
+      console.log(`  ${n.padEnd(7)} gives to ${a.recipient.displayName} (${a.giftStatus})${a.recipient.displayName === before[n] ? "" : "   <- changed"}`);
+    }
+    for (const n of active) {
+      const notes = (await api(users[n], "GET", `/events/${eventId}/me/notifications`)).notifications;
+      if (notes.length) console.log(`  private notice for ${n}: ${notes[0].type}`);
+    }
+  }
+}
+if (doReveal) {
+  try {
+    const ev = await api(organizer, "POST", `/events/${eventId}/reveal`);
+    console.log("revealed:", ev.revealStatus, ev.status);
+    for (const n of active) {
+      const r = await api(users[n], "GET", `/events/${eventId}/my-reveal`);
+      console.log(`  ${n.padEnd(7)} had Secret Santa: ${r.santa.displayName}`);
+    }
+  } catch (e) { console.log("reveal failed:", e.message, "(set $env:REVEAL_DATE to today's date or earlier before running)"); }
 }
 console.log("EVENT_ID=" + eventId);

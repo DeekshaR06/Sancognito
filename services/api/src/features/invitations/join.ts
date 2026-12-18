@@ -1,6 +1,7 @@
 // OWNER: Part B. The invite code is a way in, not authorization: the caller is still the JWT user.
 import { emptyProfile, JoinSchema } from "@santashift/contracts";
 import { eventIdParam } from "../../lib/access";
+import { bumpIfRecovery } from "../../lib/assignments";
 import { AppError, ok } from "../../lib/errors";
 import { codeSk, eventPk, hashCode, inviteSk, memberSk, META, pointerSk, userPk } from "../../lib/keys";
 import type { EventMeta, InviteItem, MemberItem } from "../../lib/models";
@@ -40,6 +41,7 @@ export const handler: Handler = async ({ userId, params, body }) => {
       { type: "put", item: member, cond: { notExists: true } },
       { type: "put", item: { pk: userPk(userId), sk: pointerSk(eventId), role: isOrganizer ? "organizer" : "member" } },
       { type: "delete", pk: eventPk(eventId), sk: codeSk(hash) },
+      ...bumpIfRecovery(event),
     ]);
   } catch (e) {
     if (e instanceof ConditionFailed) throw new AppError("INVALID_STATE", "You already joined, or this link was just used");

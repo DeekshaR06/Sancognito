@@ -22,3 +22,7 @@ export const hashCode = (code: string) => createHash("sha256").update(code).dige
 export const pad = (v: number) => String(v).padStart(4, "0");
 export const assignPrefix = (v: number) => `ASSIGN#${pad(v)}#`;
 export const assignSk = (v: number, giverId: string) => `${assignPrefix(v)}G#${giverId}`;
+
+// Recovery previews (server-side only, short lived) and private notifications.
+export const previewSk = (id: string) => `PREVIEW#${id}`;
+export const notifPk = (eventId: string, userId: string) => `NOTIF#${eventId}#${userId}`;

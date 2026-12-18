@@ -27,8 +27,8 @@ export async function handler(event: APIGatewayProxyEventV2WithJWTAuthorizer) {
     return respond(result.statusCode, result.body);
   } catch (err) {
     if (err instanceof AppError) return fail(err.code, err.message);
-    // PRIVACY: never log request bodies, emails, budgets, exclusions or assignments.
-    console.error("Unhandled error", err instanceof Error ? err.name : "unknown");
+    // PRIVACY: log only the error name and a short message, never request bodies, emails, budgets, exclusions or assignments.
+    console.error("Unhandled error", err instanceof Error ? `${err.name}: ${err.message.slice(0, 200)}` : "unknown");
     return fail("INTERNAL", "Something went wrong");
   }
 }

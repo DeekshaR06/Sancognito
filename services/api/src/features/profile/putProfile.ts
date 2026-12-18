@@ -1,6 +1,7 @@
 // OWNER: Part B. Saves the caller's own profile; the backend decides READY or PROFILE_INCOMPLETE.
 import { getMissingProfileFields, ProfileSchema, type ProfileView } from "@santashift/contracts";
 import { access, eventIdParam, getMember } from "../../lib/access";
+import { bumpIfRecovery } from "../../lib/assignments";
 import { AppError, ok } from "../../lib/errors";
 import { eventPk } from "../../lib/keys";
 import type { MemberItem } from "../../lib/models";
@@ -35,7 +36,7 @@ export const handler: Handler = async ({ userId, params, body }) => {
     displayName: profile.displayName.trim() || member.displayName,
   };
   try {
-    await store.transact([{ type: "put", item: updated, cond: { attr: "status", equals: member.status } }]);
+    await store.transact([{ type: "put", item: updated, cond: { attr: "status", equals: member.status } }, ...bumpIfRecovery(event)]);
   } catch (e) {
     if (e instanceof ConditionFailed) throw new AppError("INVALID_STATE", "Your status changed; please reload");
     throw e;

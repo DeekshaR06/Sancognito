@@ -6,7 +6,7 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "bundle": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/index.mjs --sourcemap"
+    "bundle": "node build.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "3.1183.0",
