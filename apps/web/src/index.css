@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@theme {
+  --color-cream: #FBF6EA;
+  --color-pine: #1F4D3A;
+  --color-cranberry: #9B1B30;
+}
+body { background: var(--color-cream); color: #1b1b1b; }

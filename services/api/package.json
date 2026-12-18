@@ -1,0 +1,21 @@
+{
+  "name": "@santashift/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "bundle": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/index.mjs --sourcemap"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1183.0",
+    "@aws-sdk/lib-dynamodb": "3.1183.0",
+    "@santashift/contracts": "*",
+    "@santashift/matching": "*"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "8.10.164",
+    "esbuild": "0.28.2"
+  }
+}
