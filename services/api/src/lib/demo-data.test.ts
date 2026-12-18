@@ -1,6 +1,7 @@
 // Checks the demo data against the backend rules and, independently, that a valid draw exists.
 import { describe, expect, it } from "vitest";
 import { emptyProfile } from "@santashift/contracts";
+import { createSeededRng, generateDraw, previewRecovery, validateAssignment, type DrawInput, type Previous } from "@santashift/matching";
 import raw from "../../../../scripts/demo-people.json";
 import { MemoryStore } from "./memoryStore";
 import { setStore } from "./store";
@@ -67,5 +68,31 @@ describe("demo data", () => {
     };
     go(0);
     expect(found).toBeGreaterThan(0);
+  });
+
+  it("the real engine draws the 8 demo people, then recovers after one withdraws (Santa Rescue)", () => {
+    const toPerson = (p: DemoPerson) => ({
+      id: p.name, spendMin: p.spendMin, spendMax: p.spendMax, surpriseMe: p.surpriseMe,
+      practical: p.practical.map((w) => ({ priceMin: w.priceMin, priceMax: w.priceMax })),
+      excludes: p.excludes, nominates: p.nominates,
+    });
+    const all: DrawInput = { budget: EVENT, people: people.map(toPerson) };
+    for (let seed = 1; seed <= 25; seed++) {
+      const d = generateDraw(all, createSeededRng(seed));
+      expect(d.ok, `seed ${seed}`).toBe(true);
+      if (!d.ok) continue;
+      expect(validateAssignment(all, d.assignments).valid).toBe(true);
+      // everyone buys; two gifts already shipped
+      const previous: Previous[] = d.assignments.map((a, i) => ({ ...a, giftStatus: i < 2 ? "SHIPPED" : "PURCHASED" }));
+      const remaining: DrawInput = { budget: EVENT, people: all.people.filter((p) => p.id !== "Hari") };
+      const r = previewRecovery({ ...remaining, previous }, createSeededRng(seed));
+      expect(r.ok, `recovery seed ${seed}`).toBe(true);
+      if (!r.ok) continue;
+      expect(r.assignments).toHaveLength(7);
+      expect(validateAssignment(remaining, r.assignments).valid).toBe(true);
+      expect(r.preserved + r.changed).toBe(7);
+      // at least the pairs not touching Hari are mostly kept
+      expect(r.preserved).toBeGreaterThanOrEqual(3);
+    }
   });
 });
