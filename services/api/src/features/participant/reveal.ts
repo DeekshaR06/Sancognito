@@ -2,6 +2,7 @@
 import { eventIdParam, requireOrganizer, toEvent } from "../../lib/access";
 import { getNow, todayIST } from "../../lib/clock";
 import { AppError, ok } from "../../lib/errors";
+import { applyRetention } from "../../lib/retention";
 import type { EventMeta } from "../../lib/models";
 import { ConditionFailed, getStore } from "../../lib/store";
 import type { Handler } from "../../lib/types";
@@ -21,5 +22,7 @@ export const handler: Handler = async ({ userId, params }) => {
     if (e instanceof ConditionFailed) throw new AppError("INVALID_STATE", "The reveal was just triggered or the event changed");
     throw e;
   }
+  // Start the 30-day retention clock for private data. Best effort: the reveal itself has already succeeded.
+  try { await applyRetention(updated.eventId, getNow().getTime()); } catch { console.error("Retention setup failed"); }
   return ok(toEvent(updated, userId));
 };

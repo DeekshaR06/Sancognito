@@ -35,14 +35,17 @@ async function api(who, method, path, body) {
   return json;
 }
 
+// Keeps the dates in order (registration <= draw <= delivery <= reveal) even when REVEAL_DATE is early.
+const onOrBeforeReveal = (d) => (d < REVEAL_DATE ? d : REVEAL_DATE);
+
 const users = {};
 for (const p of people) users[p.name] = await signIn(p.name);
 console.log("signed in", people.length, "accounts");
 
 const organizer = users[people[0].name];
 const { eventId } = await api(organizer, "POST", "/events", {
-  name: "SantaShift demo", minBudget: 300, maxBudget: 1000, registrationClosesOn: "2026-12-18",
-  drawDate: "2026-12-18", deliveryDeadline: "2026-12-19", revealDate: REVEAL_DATE, organizerPlays: true,
+  name: "SantaShift demo", minBudget: 300, maxBudget: 1000, registrationClosesOn: onOrBeforeReveal("2026-12-18"),
+  drawDate: onOrBeforeReveal("2026-12-18"), deliveryDeadline: onOrBeforeReveal("2026-12-19"), revealDate: REVEAL_DATE, organizerPlays: true,
 });
 console.log("event created:", eventId);
 
@@ -81,9 +84,15 @@ if (doRescue) {
   const before = {};
   for (const n of active) before[n] = (await api(users[n], "GET", `/events/${eventId}/my-assignment`)).recipient.displayName;
   const step = (n, g) => api(users[n], "PATCH", `/events/${eventId}/my-assignment/status`, { giftStatus: g });
-  await step("Asha", "PURCHASED"); await step("Bhavya", "PURCHASED"); await step("Chetan", "PURCHASED"); await step("Chetan", "SHIPPED");
-  console.log("gifts: Asha and Bhavya purchased, Chetan shipped");
   const leaver = "Hari";
+  // Make the demo interesting: the person who was gifting to the leaver has already bought the gift,
+  // one other person has bought, and one other gift has shipped.
+  const giverOfLeaver = active.find((n) => before[n] === leaver);
+  const others = active.filter((n) => n !== leaver && n !== giverOfLeaver);
+  await step(giverOfLeaver, "PURCHASED");
+  await step(others[0], "PURCHASED");
+  await step(others[1], "PURCHASED"); await step(others[1], "SHIPPED");
+  console.log(`gifts: ${giverOfLeaver} (was gifting to ${leaver}) and ${others[0]} purchased, ${others[1]} shipped`);
   console.log(`${leaver} withdraws ->`, JSON.stringify(await api(users[leaver], "POST", `/events/${eventId}/withdraw`)));
   active = active.filter((n) => n !== leaver);
   const prev = await api(organizer, "POST", `/events/${eventId}/recovery/preview`);
