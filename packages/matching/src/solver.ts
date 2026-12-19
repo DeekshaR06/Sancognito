@@ -8,7 +8,10 @@
 //   3. If the optimum has a swap i<->j, branch: forbid i->j, or forbid j->i (every swap-free
 //      solution avoids at least one of them). Re-solve each branch and continue with the best open one.
 //   4. The first swap-free optimum popped is optimal. If the queue empties, no solution exists (proven).
-//   5. If the solve budget (maxNodes) runs out first, the answer is UNKNOWN, reported as SEARCH_LIMIT_REACHED.
+//   5. If the solve budget (maxNodes) runs out first (it can, when many swaps are tied, for example many disjoint
+//      mutual-nomination pairs), a depth-first dive is tried: repeatedly resolve one swap, following the better branch.
+//      If it finds a swap-free answer, that valid answer is returned with optimal=false. If not, the result is UNKNOWN,
+//      reported as SEARCH_LIMIT_REACHED (this never means "impossible").
 import type { Reason, Rng } from "./types";
 
 const FORBID = 1e9;
@@ -81,7 +84,9 @@ export function hungarian(cost: number[][]): number[] {
   return ans;
 }
 
-export type SolveResult = { ok: true; perm: number[] } | { ok: false; reason: Reason };
+/** optimal=false means the exact search ran out of budget and a valid swap-free answer was found by a quick fallback:
+ *  every hard rule holds, but soft preferences (reconnect pairs, keeping pairs) may not be maximal. */
+export type SolveResult = { ok: true; perm: number[]; optimal: boolean } | { ok: false; reason: Reason };
 
 interface Node { cost: number; perm: number[]; forbid: Uint8Array }
 
@@ -142,22 +147,50 @@ export function solveScored(S: (number | null)[][], rng: Rng, maxNodes = 5000): 
     return { cost: total, perm, forbid };
   };
 
+  const findSwap = (perm: number[]): [number, number] | null => {
+    for (let i = 0; i < n; i++) {
+      const j = perm[i]!;
+      if (j > i && perm[j] === i) return [i, j];
+    }
+    return null;
+  };
+
   const heap = new MinHeap();
   const root = evaluate(new Uint8Array(n * n));
   if (!root) return { ok: false, reason: "NO_VALID_MATCHING" };
   heap.push(root);
 
+  /** Depth-first dive from the root: resolve one swap at a time, keeping the better-scoring branch. */
+  const dive = (): number[] | null => {
+    let node: Node = root;
+    let budget = Math.max(200, 20 * n);
+    for (;;) {
+      const swap = findSwap(node.perm);
+      if (!swap) return node.perm;
+      let best: Node | null = null;
+      for (const [a, b] of [[swap[0], swap[1]], [swap[1], swap[0]]] as const) {
+        if (budget-- <= 0) return null;
+        const forbid = node.forbid.slice();
+        forbid[a * n + b] = 1;
+        const child = evaluate(forbid);
+        if (child && (!best || child.cost < best.cost)) best = child;
+      }
+      if (!best) return null; // dead end: unknown, not a proof
+      node = best;
+    }
+  };
+  const fallback = (): SolveResult => {
+    const perm = dive();
+    return perm ? { ok: true, perm, optimal: false } : { ok: false, reason: "SEARCH_LIMIT_REACHED" };
+  };
+
   while (heap.size > 0) {
     const node = heap.pop()!;
-    let swap: [number, number] | null = null;
-    for (let i = 0; i < n && !swap; i++) {
-      const j = node.perm[i]!;
-      if (j > i && node.perm[j] === i) swap = [i, j];
-    }
-    if (!swap) return { ok: true, perm: node.perm };
+    const swap = findSwap(node.perm);
+    if (!swap) return { ok: true, perm: node.perm, optimal: true };
     const [i, j] = swap;
     for (const [a, b] of [[i, j], [j, i]] as const) {
-      if (solves >= maxNodes) return { ok: false, reason: "SEARCH_LIMIT_REACHED" };
+      if (solves >= maxNodes) return fallback();
       const forbid = node.forbid.slice();
       forbid[a * n + b] = 1;
       const child = evaluate(forbid);

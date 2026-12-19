@@ -14,7 +14,8 @@ Plain bipartite matching does not forbid swaps, and Hopcroft-Karp alone does not
 1. Hopcroft-Karp to prove quickly when not even a perfect matching exists.
 2. The Hungarian algorithm for the best-scoring assignment (weighted perfect matching).
 3. Best-first branch and bound for the constraint `x[i][j] + x[j][i] <= 1`: if the best assignment contains a swap i<->j, branch into "forbid i->j" and "forbid j->i", re-solve, and continue with the best open branch. The first swap-free solution found is optimal.
-4. Results: a draw, `NO_VALID_MATCHING` (the search finished: proven impossible), or `SEARCH_LIMIT_REACHED` (the solve budget `maxNodes`, default 5000, ran out: unknown, not a proof).
+4. If the solve budget `maxNodes` (default 5000) runs out first, a depth-first dive resolves one swap at a time along the better branch. If it finds a swap-free answer, that answer is returned with `optimal: false`: every hard rule holds, but soft preferences (reconnect pairs, kept pairs) may not be maximal. This matters for inputs with many tied swaps, for example 13 or more disjoint mutual-nomination pairs, where the exact search needs exponentially many near-equal options (found by Part C's stress tests).
+5. Results: a draw (`optimal` true or false), `NO_VALID_MATCHING` (the exact search finished: proven impossible), or `SEARCH_LIMIT_REACHED` (budget ran out and the dive found nothing: unknown, not a proof).
 
 Randomness: only through the `rng` argument. Production passes `crypto.randomInt`; tests use `createSeededRng`. Tie-breaking noise is at most 0.01 per edge, so it never outweighs a whole score point.
 

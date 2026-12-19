@@ -151,8 +151,34 @@ describe("solver limits", () => {
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.perm).toEqual([1, 2, 3, 0]);
   });
-  it("reports SEARCH_LIMIT_REACHED (not impossible) when the budget runs out", () => {
-    expect(solveScored(S, createSeededRng(1), 1)).toEqual({ ok: false, reason: "SEARCH_LIMIT_REACHED" });
+  it("with a tiny budget the fallback still finds a valid draw, and says it may not be optimal", () => {
+    const r = solveScored(S, createSeededRng(1), 1);
+    expect(r).toMatchObject({ ok: true, optimal: false });
+    if (r.ok) expect(new Set(r.perm).size).toBe(4);
+    const full = solveScored(S, createSeededRng(1), 5000);
+    expect(full).toMatchObject({ ok: true, optimal: true });
+  });
+  it("reports SEARCH_LIMIT_REACHED (unknown, not impossible) only when it cannot decide; with enough budget it proves impossible", () => {
+    // two separate swaps and nothing else: a perfect matching exists, but only with two-person swaps
+    const T = [[null, 0, null, null], [0, null, null, null], [null, null, null, 0], [null, null, 0, null]];
+    expect(solveScored(T, createSeededRng(1), 1)).toEqual({ ok: false, reason: "SEARCH_LIMIT_REACHED" });
+    expect(solveScored(T, createSeededRng(1), 5000)).toEqual({ ok: false, reason: "NO_VALID_MATCHING" });
+  });
+  it("many disjoint mutual pairs: stays valid and keeps every pair together (regression for a search blow-up)", () => {
+    for (const n of [26, 40]) {
+      const people = Array.from({ length: n }, (_, k) => {
+        const partner = k % 2 === 0 ? k + 1 : k - 1;
+        return P(`p${k}`, { nominates: [`p${partner}`] });
+      });
+      const i = input(people);
+      const r = generateDraw(i, createSeededRng(1));
+      expect(r.ok).toBe(true);
+      if (!r.ok) continue;
+      expect(validateAssignment(i, r.assignments)).toEqual({ valid: true, errors: [] });
+      const together = (a: string, b: string) => r.assignments.some((x) => (x.giverId === a && x.recipientId === b) || (x.giverId === b && x.recipientId === a));
+      for (let k = 0; k < n; k += 2) expect(together(`p${k}`, `p${k + 1}`)).toBe(true);
+      expect(checkFeasibility(i).feasible).toBe(true);
+    }
   });
 });
 

@@ -44,7 +44,7 @@ export function generateDraw(input: DrawInput, rng: Rng, opts?: Options): DrawRe
   const res = solveScored(scoreMatrix(input), rng, opts?.maxNodes ?? DEFAULT_MAX_NODES);
   if (!res.ok) return res;
   const assignments: Pair[] = input.people.map((g, i) => ({ giverId: g.id, recipientId: input.people[res.perm[i]!]!.id }));
-  return { ok: true, assignments };
+  return { ok: true, assignments, optimal: res.optimal };
 }
 
 export function previewRecovery(input: RecoveryInput, rng: Rng, opts?: Options): RecoveryResult {
@@ -63,6 +63,7 @@ export function previewRecovery(input: RecoveryInput, rng: Rng, opts?: Options):
   return {
     ok: true,
     assignments,
+    optimal: res.optimal,
     preserved: keptKeys.size,
     changed: assignments.length - keptKeys.size,
     purchasedAffected: lost.filter((p) => p.giftStatus === "PURCHASED").length,
