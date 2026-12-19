@@ -36,7 +36,11 @@ export default function App() {
     return (
       <main className="mx-auto max-w-xl p-8">
         <h1 className="text-3xl">Almost ready</h1>
-        <p className="mt-3">Create the file <code>apps/web/.env.local</code> with VITE_API_URL, VITE_USER_POOL_ID and VITE_USER_POOL_CLIENT_ID, then restart the app.</p>
+        <p className="mt-3">
+          {import.meta.env.PROD
+            ? <>Set VITE_API_URL, VITE_USER_POOL_ID and VITE_USER_POOL_CLIENT_ID in your AWS Amplify app's environment variables, then redeploy.</>
+            : <>Create the file <code>apps/web/.env.local</code> with VITE_API_URL, VITE_USER_POOL_ID and VITE_USER_POOL_CLIENT_ID, then restart the app.</>}
+        </p>
       </main>
     );
   }

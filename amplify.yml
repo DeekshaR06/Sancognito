@@ -5,6 +5,7 @@ frontend:
       commands:
         - nvm install 22
         - nvm use 22
+        - 'if [ -z "$VITE_API_URL" ] || [ -z "$VITE_USER_POOL_ID" ] || [ -z "$VITE_USER_POOL_CLIENT_ID" ]; then echo "Configure VITE_API_URL, VITE_USER_POOL_ID, and VITE_USER_POOL_CLIENT_ID in Amplify environment variables."; exit 1; fi'
         - npm ci
     build:
       commands:
