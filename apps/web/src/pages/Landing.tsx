@@ -69,9 +69,9 @@ export default function Landing() {
     <div className="bg-snow">
       <div className="on-night relative isolate flex min-h-[860px] flex-col overflow-hidden bg-night text-white md:min-h-[max(720px,min(100dvh,62.5vw))]">
         <NightScene />
-        <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5">
+        <header className="relative z-10 flex w-full items-center justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5">
           <Logo />
-          <ButtonLink to={user ? "/dashboard" : "/login"} variant="night" className="px-5">{user ? "My exchanges" : "Log in"}</ButtonLink>
+          <ButtonLink to={user ? "/dashboard" : "/login"} variant="night" className="shrink-0 whitespace-nowrap px-5">{user ? "My exchanges" : "Log in"}</ButtonLink>
         </header>
         <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-5 px-5 pt-6 text-center md:pt-8">
           <h1 className="text-[clamp(2.6rem,5.8vw,4.6rem)] leading-[1.04] tracking-tight">One Christmas, <br />many cities</h1>

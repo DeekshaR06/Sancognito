@@ -1,10 +1,11 @@
 import { ArrowLeft, LogOut, type LucideIcon } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import strip from "../assets/strip.svg";
 import { useAuth } from "../auth/AuthContext";
+import { Confirm } from "./ui";
 
-export const Logo = () => <Link to="/" className="font-display text-[1.6rem] font-semibold text-white no-underline">Sancognito</Link>;
+export const Logo = () => <Link to="/" className="shrink-0 whitespace-nowrap font-display text-[1.6rem] font-semibold text-white no-underline">Sancognito</Link>;
 export interface Back { to: string; label: string }
 /** A clear way back on every page, for people who do not use the browser's own button. */
 export const BackLink = ({ to, label, className = "" }: Back & { className?: string }) => (
@@ -19,6 +20,12 @@ export function Shell({ title, subtitle, tabs, back, children, narrow }: {
   const { user, signOut } = useAuth();
   const { pathname } = useLocation();
   const bar = useRef<HTMLDivElement>(null);
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try { await signOut(); } finally { setLoggingOut(false); setConfirmingLogout(false); }
+  };
   useEffect(() => { // on a phone, keep the current tab visible
     const tab = bar.current?.querySelector<HTMLElement>("[aria-current]");
     if (bar.current && tab) bar.current.scrollLeft = tab.offsetLeft - 80;
@@ -29,13 +36,13 @@ export function Shell({ title, subtitle, tabs, back, children, narrow }: {
   return (
     <div className="min-h-dvh pb-16">
       <div className="on-night relative flex flex-col overflow-hidden bg-night text-white lg:min-h-64">
-        <header className={`relative z-10 mx-auto flex w-full ${wide} items-center justify-between gap-4 px-5 pt-4`}>
+        <header className="relative z-10 flex w-full items-center justify-between gap-4 px-4 pt-4 sm:px-6">
           <Logo />
           {user && (
-            <nav aria-label="Main" className="flex items-center gap-1 sm:gap-4">
-              <Link to="/dashboard" className="px-2 py-2.5 font-semibold text-white no-underline hover:underline">My exchanges</Link>
-              <button type="button" onClick={() => void signOut()} className="flex min-h-11 items-center gap-2 px-2 font-semibold hover:underline" aria-label="Log out">
-                <LogOut className="size-5" aria-hidden /><span className="hidden sm:inline">Log out</span>
+            <nav aria-label="Main" className="flex shrink-0 items-center gap-2 sm:gap-4">
+              <Link to="/dashboard" className="whitespace-nowrap px-2 py-2.5 font-semibold text-white no-underline hover:underline">My exchanges</Link>
+              <button type="button" onClick={() => setConfirmingLogout(true)} className="flex min-h-11 items-center gap-2 whitespace-nowrap px-2 font-semibold hover:underline" aria-label="Log out">
+                <LogOut className="size-5 shrink-0" aria-hidden /><span className="hidden sm:inline">Log out</span>
               </button>
             </nav>
           )}
@@ -63,6 +70,18 @@ export function Shell({ title, subtitle, tabs, back, children, narrow }: {
           {page}
         </div>
       ) : page}
+      {confirmingLogout && (
+        <Confirm
+          title="Log out?"
+          action="Log out"
+          danger
+          busy={loggingOut}
+          onConfirm={() => void handleLogout()}
+          onClose={() => { if (!loggingOut) setConfirmingLogout(false); }}
+        >
+          <p>Are you sure you want to log out of Sancognito?</p>
+        </Confirm>
+      )}
     </div>
   );
 }

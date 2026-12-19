@@ -9,6 +9,7 @@ import { Avatar } from "../components/Avatar";
 import { Columns } from "../components/Shell";
 import { Badge, Button, ButtonLink, Card, CardTitle, Confirm, ErrorMessage, Loading, TextArea } from "../components/ui";
 import { day, DRAW_REASON, PERSON_STATUS } from "../lib/format";
+import { useExchangeMode } from "../lib/mode";
 import { useEventCtx } from "./EventLayout";
 
 // The API shows each invite code only once, so keep the links for this browser tab.
@@ -174,13 +175,17 @@ function People() {
 
 function Progress() {
   const { event } = useEventCtx();
+  const mode = useExchangeMode(event);
+  const nearby = mode === "NEARBY";
   const s = useSummary(event.eventId);
   if (s.error) return <ErrorMessage error={s.error} onRetry={() => void s.refetch()} />;
   if (!s.data) return <Card><Loading /></Card>;
   const { gifts: g } = s.data;
   const drawn = event.drawVersion > 0;
   const rows = drawn
-    ? [["Choosing a gift", g.assigned], ["Purchased", g.purchased], ["Shipped", g.shipped], ["Delivered", g.delivered]] as const
+    ? nearby
+      ? [["Choosing a gift", g.assigned], ["Ready to hand over", g.purchased + g.shipped + g.delivered]] as const
+      : [["Choosing a gift", g.assigned], ["Purchased", g.purchased], ["Shipped", g.shipped], ["Delivered", g.delivered]] as const
     : [["Ready for the draw", s.data.ready], ["Wishlist unfinished", s.data.profileIncomplete + s.data.accepted], ["Invite not opened yet", s.data.invited], ["Declined", s.data.declined]] as const;
   const total = rows.reduce((n, [, v]) => n + v, 0);
   return (
@@ -190,7 +195,7 @@ function Progress() {
         {rows.map(([label, v], i) => (
           <div key={label}>
             <div className="flex justify-between gap-4"><dt>{label}</dt><dd className="font-bold">{v}</dd></div>
-            <div aria-hidden className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-frost"><div className="h-full rounded-full transition-[width] duration-700" style={{ width: total ? `${(v / total) * 100}%` : 0, background: (drawn ? ["#A9A6D8", "#F2B84B", "#3E7C8C", "#23694F"] : ["#23694F", "#F2B84B", "#A9A6D8", "#A23F57"])[i] }} /></div>
+            <div aria-hidden className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-frost"><div className="h-full rounded-full transition-[width] duration-700" style={{ width: total ? `${(v / total) * 100}%` : 0, background: (drawn ? (nearby ? ["#A9A6D8", "#23694F"] : ["#A9A6D8", "#F2B84B", "#3E7C8C", "#23694F"]) : ["#23694F", "#F2B84B", "#A9A6D8", "#A23F57"])[i] }} /></div>
           </div>
         ))}
       </dl>

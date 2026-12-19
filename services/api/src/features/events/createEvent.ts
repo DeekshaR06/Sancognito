@@ -16,6 +16,7 @@ export const handler: Handler = async ({ userId, body }) => {
     minBudget: input.minBudget, maxBudget: input.maxBudget, registrationClosesOn: input.registrationClosesOn,
     drawDate: input.drawDate, deliveryDeadline: input.deliveryDeadline, revealDate: input.revealDate,
     status: "REGISTRATION_OPEN", revealStatus: "HIDDEN", drawVersion: 0, stateVersion: 1, createdAt: now,
+    mode: input.mode ?? "LONG_DISTANCE",
   };
   const ops: Op[] = [
     { type: "put", item: meta, cond: { notExists: true } },

@@ -8,6 +8,7 @@ import { useAuth } from "../auth/AuthContext";
 import { Avatar } from "../components/Avatar";
 import { Button, ButtonLink, Card, CardTitle, Check, Empty, ErrorMessage, Input, Loading, TextArea } from "../components/ui";
 import { MISSING_LABEL, range, rupees } from "../lib/format";
+import { useExchangeMode } from "../lib/mode";
 import { useEventCtx } from "./EventLayout";
 
 type Feeling = "none" | "nominate" | "exclude";
@@ -97,6 +98,8 @@ export default function Onboarding() {
 
 function Wizard() {
   const { event, me } = useEventCtx();
+  const mode = useExchangeMode(event);
+  const nearby = mode === "NEARBY";
   const { user } = useAuth();
   const members = useMembers(event.eventId).data!;
   const others = members.filter((m) => m.userId !== user?.id && ["ACCEPTED", "PROFILE_INCOMPLETE", "READY"].includes(m.status));
@@ -178,7 +181,7 @@ function Wizard() {
             </Card>
             <Card>
               <CardTitle hint="Your Santa always sees your name, your gift ideas and whether you like surprises. You choose the rest.">What your Santa can see</CardTitle>
-              <Check label="Show my city" hint="Helps with delivery times." {...register("share.city")} />
+              <Check label="Show my city" hint={nearby ? "Optional for friends living close by." : "Helps with delivery times."} {...register("share.city")} />
               <Check label="Show my answers to the questions" hint="Helps them choose something thoughtful." {...register("share.questionnaire")} />
               <Check label="Show my dream gifts" hint="For inspiration only." {...register("share.dream")} />
               <p className="mt-4 rounded-xl bg-frost px-4 py-3">Your budget, the people you avoid and the people you want to reconnect with are never shown to anyone in the app, including the organizer.</p>
