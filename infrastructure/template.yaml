@@ -112,6 +112,16 @@ Resources:
             ApiId: !Ref HttpApi
             Path: /{proxy+}
             Method: ANY
+        # Browsers send an unauthenticated OPTIONS "preflight" before any call with an Authorization header.
+        # Without this route the JWT authorizer rejects it and the browser reports a network error.
+        Preflight:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: /{proxy+}
+            Method: OPTIONS
+            Auth:
+              Authorizer: NONE
 
   ApiErrorsAlarm:
     Type: AWS::CloudWatch::Alarm

@@ -11,6 +11,8 @@ const fail = (code: keyof typeof STATUS_BY_CODE, message: string) =>
 
 export async function handler(event: APIGatewayProxyEventV2WithJWTAuthorizer) {
   try {
+    // CORS preflight: API Gateway adds the CORS headers (see the template); nothing private is involved.
+    if (event.requestContext?.http?.method === "OPTIONS") return { statusCode: 204, body: "" };
     const userId = event.requestContext.authorizer?.jwt?.claims?.sub;
     if (typeof userId !== "string" || !userId) return fail("UNAUTHENTICATED", "Sign in required");
 
