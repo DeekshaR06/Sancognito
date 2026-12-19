@@ -1,7 +1,94 @@
 @import "tailwindcss";
+
+/* Option 4, "Moonlit village". Change a colour here and it changes everywhere. */
 @theme {
-  --color-cream: #FBF6EA;
-  --color-pine: #1F4D3A;
-  --color-cranberry: #9B1B30;
+  --color-night: #141a44;
+  --color-dusk: #34367a;
+  --color-ink: #1b2250;
+  --color-muted: #474d78;
+  --color-snow: #f1f4fe;
+  --color-frost: #e3e8fb;
+  --color-line: #d3daf3;
+  --color-berry: #a23f57;
+  --color-berry-dark: #84304a;
+  --color-lamp: #ffd98a;
+  --color-candle: #ffe9bc;
+  --color-pine: #23694f;
+  --color-mint: #dcf1e7;
+  --font-sans: "Figtree", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
 }
-body { background: var(--color-cream); color: #1b1b1b; }
+
+@layer base {
+  body { background: var(--color-snow); color: var(--color-ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.15; text-wrap: balance; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-berry); outline-offset: 2px; }
+  .on-night :focus-visible { outline-color: var(--color-lamp); }
+}
+
+/* Light string: one bulb per person */
+.bulb-on { filter: drop-shadow(0 0 7px rgb(255 190 80 / 0.95)); animation: glow 2.8s ease-in-out infinite; }
+@keyframes glow { 50% { filter: drop-shadow(0 0 2px rgb(255 190 80 / 0.5)); } }
+
+/* Opening the present */
+.gift-wait { animation: wiggle 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes wiggle { 0%, 72%, 100% { transform: rotate(0); } 78% { transform: rotate(-4deg); } 86% { transform: rotate(4deg); } 93% { transform: rotate(-2deg); } }
+.gift-lid { transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.7s; transform-origin: 85% 40%; }
+.gift-open .gift-lid { transform: translate(46px, -92px) rotate(34deg); opacity: 0; }
+.gift-open .gift-glow { opacity: 1; transform: scale(1); }
+.gift-glow { opacity: 0; transform: scale(0.4); transform-origin: 50% 60%; transition: all 0.7s ease-out; }
+.pop-in { animation: pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+@keyframes pop { from { opacity: 0; transform: translateY(18px) scale(0.96); } }
+
+/* Arrow that draws itself in the Santa Rescue demo */
+.draw-in { stroke-dasharray: 1; animation: draw 2s 0.4s ease-in-out both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.tip-in { animation: tip 0.25s 2.2s both; }
+@keyframes tip { from { opacity: 0; } }
+.courier { offset-rotate: 0deg; opacity: 0; animation: courier linear infinite; }
+@keyframes courier { 0% { offset-distance: 0%; opacity: 0; } 12%, 84% { opacity: 1; } 100% { offset-distance: 96%; opacity: 0; } }
+.rescuer { offset-rotate: 0deg; opacity: 0; animation: rescuer 2.8s ease-in-out both; }
+@keyframes rescuer { 0% { offset-distance: 0%; opacity: 0; } 14%, 82% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+.swings { animation: swings 3.2s ease-in-out infinite alternate; }
+@keyframes swings { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+.falls { animation: falls 1.6s ease-in both; }
+@keyframes falls { 0% { transform: rotate(0); } 12% { transform: rotate(-16deg); } 26% { transform: rotate(16deg); } 38% { transform: rotate(-8deg); } 100% { transform: translateY(170px) rotate(70deg); opacity: 0; } }
+.shines { filter: drop-shadow(0 0 12px rgb(255 217 138 / 0.95)); }
+
+/* Pictures in the three steps */
+.step-card { transition: transform 0.35s; }
+.step-card:hover { transform: translateY(-6px) rotate(-0.6deg); }
+.step-letter { animation: letter 3.4s ease-in-out infinite alternate; }
+@keyframes letter { from { transform: translate(-46px, 18px) rotate(-9deg); } 50% { transform: translate(0, -6px); } to { transform: translate(46px, 18px) rotate(9deg); } }
+.step-tick { stroke-dasharray: 1; animation: tick 4s ease-in-out infinite both; }
+@keyframes tick { 0%, 8% { stroke-dashoffset: 1; } 22%, 90% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.step-beat { transform-box: fill-box; transform-origin: center; animation: beat 1.6s ease-in-out infinite; }
+@keyframes beat { 50% { transform: scale(1.18); } }
+.step-lid { transform-box: fill-box; transform-origin: 0 100%; animation: lid 3.2s ease-in-out infinite; }
+@keyframes lid { 0%, 35%, 100% { transform: rotate(0); } 55%, 80% { transform: translateY(-8px) rotate(-13deg); } }
+
+/* Santa reading the letter */
+.santa-peek { animation: peek 4.5s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+@keyframes peek { from { transform: translateY(6px) rotate(-3deg); } to { transform: translateY(-3px) rotate(3deg); } }
+.santa-blink { transform-box: fill-box; transform-origin: center; animation: blink 4s infinite; }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+.floats { animation: floats 2.6s ease-in-out infinite alternate; }
+@keyframes floats { to { transform: translateY(-6px) rotate(3deg); } }
+.steam { animation: steam 2s ease-in-out infinite; }
+@keyframes steam { 50% { opacity: 0.25; transform: translateY(-3px); } }
+.melt-in { animation: melt 0.7s 0.2s both; }
+@keyframes melt { from { opacity: 0; transform: translateY(-8px); } }
+.heart-up { opacity: 0; animation: heart 1.9s ease-out 1 both; }
+@keyframes heart { 0% { opacity: 0; transform: translateY(20px) scale(0.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-110px) scale(1.2); } }
+
+/* Confetti snow at the reveal */
+.flake { position: absolute; top: -24px; border-radius: 50%; animation: flake linear both; }
+@keyframes flake { to { transform: translate(var(--drift), 110vh) rotate(300deg); } }
+
+dialog::backdrop { background: rgb(20 26 68 / 0.65); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
