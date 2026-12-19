@@ -1,11 +1,21 @@
 import { ArrowLeft, LogOut, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
+import logoMark from "../assets/sancognito-mark.png";
 import strip from "../assets/strip.svg";
 import { useAuth } from "../auth/AuthContext";
 import { Confirm } from "./ui";
 
-export const Logo = () => <Link to="/" className="shrink-0 whitespace-nowrap font-display text-[1.6rem] font-semibold text-white no-underline">Sancognito</Link>;
+export const Logo = ({ size = "md" }: { size?: "sm" | "md" }) => (
+  <Link to="/" className="group inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap font-display font-semibold text-white no-underline">
+    <img
+      src={logoMark}
+      alt=""
+      className={`${size === "sm" ? "size-8" : "size-10"} shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(255,217,138,0.35)] transition-transform duration-300 group-hover:scale-105`}
+    />
+    <span className={size === "sm" ? "text-[1.25rem]" : "text-[1.6rem]"}>Sancognito</span>
+  </Link>
+);
 export interface Back { to: string; label: string }
 /** A clear way back on every page, for people who do not use the browser's own button. */
 export const BackLink = ({ to, label, className = "" }: Back & { className?: string }) => (

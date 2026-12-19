@@ -119,7 +119,7 @@ export default function Landing() {
         </div>
       </section>
       <footer className="bg-night text-[#dde1f7]">
-        <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-5 py-7"><span>Sancognito</span><span>Built for Winter Hacks 2026</span></div>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-7"><Logo size="sm" /><span>Built for Winter Hacks 2026</span></div>
       </footer>
       {joining && <InviteModal onClose={() => setJoining(false)} />}
     </div>
