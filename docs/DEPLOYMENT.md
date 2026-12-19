@@ -20,7 +20,7 @@ node scripts/seed-demo.mjs --rescue --reveal     # set $env:REVEAL_DATE to today
 ## Frontend (AWS Amplify Hosting)
 1. Amplify console, Host web app, GitHub, pick the repository and the `main` branch. Tick "my app is a monorepo" and set the app root to `apps/web`. The repository's `amplify.yml` holds the build steps.
 2. Set `VITE_API_URL`, `VITE_USER_POOL_ID`, and `VITE_USER_POOL_CLIENT_ID` from the backend stack outputs `ApiUrl`, `UserPoolId`, and `UserPoolClientId`, respectively. Also set `VITE_USE_MOCKS=false` and `AMPLIFY_MONOREPO_APP_ROOT=apps/web`. The build fails with a clear message if any required `VITE_*` value is missing.
-3. `apps/web/amplify.jsonc` configures `spa_fallback` to serve `index.html` for client-side routes such as invitation links. Keep this file in the Amplify app root so direct React Router URLs work.
+3. The root `amplify.jsonc` configures `spa_fallback` to serve `index.html` for client-side routes such as invitation links. Keep this file in the repository root so direct React Router URLs work.
 4. After the first deploy, tighten CORS: `sam deploy --parameter-overrides AllowedOrigin=https://<your-amplify-domain>`.
 
 ## Checks after deploying
