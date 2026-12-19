@@ -1,4 +1,4 @@
-import type { Event } from "@santashift/contracts";
+import type { Event, ExchangeMode } from "@santashift/contracts";
 import { ArrowRight, CalendarHeart, Gift as GiftIcon, Plus, Send } from "lucide-react";
 import { Link } from "react-router";
 import { useEvents } from "../api";
@@ -9,16 +9,43 @@ import { stageOf } from "../components/Journey";
 import { Shell } from "../components/Shell";
 import { Badge, ButtonLink, ErrorMessage, Loading } from "../components/ui";
 import { day, EVENT_STATUS, inDays, range, todayIST } from "../lib/format";
+import { MODE_INFO, useExchangeMode } from "../lib/mode";
 
-function nextDate(e: Event): string {
+function nextDate(e: Event, mode: ExchangeMode): string {
   switch (e.status) {
     case "REGISTRATION_OPEN": return `Registration closes ${inDays(e.registrationClosesOn)}, ${day(e.registrationClosesOn)}`;
     case "REGISTRATION_CLOSED": return `Draw planned for ${day(e.drawDate)}`;
-    case "DRAWN": return `Gifts due ${inDays(e.deliveryDeadline)}, ${day(e.deliveryDeadline)}`;
+    case "DRAWN": return mode === "NEARBY"
+      ? `Gift swap ${inDays(e.deliveryDeadline)}, ${day(e.deliveryDeadline)}`
+      : `Gifts due ${inDays(e.deliveryDeadline)}, ${day(e.deliveryDeadline)}`;
     case "RECOVERY_PENDING": return e.isOrganizer ? "Someone left. Open Santa Rescue." : "Someone left. The organizer is fixing the draw.";
     case "COMPLETED": return "See who your Santa was";
     case "CANCELLED": return "This exchange was closed";
   }
+}
+
+function EventCard({ e }: { e: Event }) {
+  const mode = useExchangeMode(e);
+  return (
+    <li>
+      <Link to={`/events/${e.eventId}`} className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white text-ink no-underline transition-shadow hover:shadow-xl hover:shadow-ink/15">
+        <span className={`relative block h-32 overflow-hidden bg-night ${e.status === "CANCELLED" ? "grayscale" : ""}`}>
+          <img src={strip} alt="" className="absolute inset-0 h-full w-full object-cover object-right-bottom transition-transform duration-700 group-hover:scale-105" />
+          <span className="absolute top-4 left-4 flex flex-wrap gap-2">
+            <Badge tone={EVENT_STATUS[e.status].tone}>{EVENT_STATUS[e.status].label}</Badge>
+            <Badge tone="frost">{MODE_INFO[mode].badge}</Badge>
+            {e.isOrganizer && <Badge>You organize</Badge>}
+          </span>
+        </span>
+        <span className="flex grow flex-col p-6">
+          <span className="font-display text-2xl leading-tight font-semibold break-words">{e.name}</span>
+          <span className="mt-2 text-muted">{nextDate(e, mode)}</span>
+          {stageOf(e.status) >= 0 && <span aria-hidden className="mt-5 flex gap-1.5">{[0, 1, 2, 3].map((i) => <span key={i} className={`h-2 flex-1 rounded-full ${i < stageOf(e.status) ? "bg-pine" : i === stageOf(e.status) ? "bg-berry" : "bg-line"}`} />)}</span>}
+          <span className="mt-auto flex items-center justify-between pt-5 font-semibold">{range(e.minBudget, e.maxBudget)}<ArrowRight aria-hidden className="text-berry transition-transform group-hover:translate-x-1" /></span>
+        </span>
+      </Link>
+    </li>
+  );
 }
 
 function christmas() {
@@ -53,22 +80,7 @@ export default function Dashboard() {
         </div>
       ) : (
         <ul className="grid gap-6 md:grid-cols-2">
-          {events.map((e) => (
-            <li key={e.eventId}>
-              <Link to={`/events/${e.eventId}`} className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white text-ink no-underline transition-shadow hover:shadow-xl hover:shadow-ink/15">
-                <span className={`relative block h-32 overflow-hidden bg-night ${e.status === "CANCELLED" ? "grayscale" : ""}`}>
-                  <img src={strip} alt="" className="absolute inset-0 h-full w-full object-cover object-right-bottom transition-transform duration-700 group-hover:scale-105" />
-                  <span className="absolute top-4 left-4 flex flex-wrap gap-2"><Badge tone={EVENT_STATUS[e.status].tone}>{EVENT_STATUS[e.status].label}</Badge>{e.isOrganizer && <Badge>You organize</Badge>}</span>
-                </span>
-                <span className="flex grow flex-col p-6">
-                  <span className="font-display text-2xl leading-tight font-semibold break-words">{e.name}</span>
-                  <span className="mt-2 text-muted">{nextDate(e)}</span>
-                  {stageOf(e.status) >= 0 && <span aria-hidden className="mt-5 flex gap-1.5">{[0, 1, 2, 3].map((i) => <span key={i} className={`h-2 flex-1 rounded-full ${i < stageOf(e.status) ? "bg-pine" : i === stageOf(e.status) ? "bg-berry" : "bg-line"}`} />)}</span>}
-                  <span className="mt-auto flex items-center justify-between pt-5 font-semibold">{range(e.minBudget, e.maxBudget)}<ArrowRight aria-hidden className="text-berry transition-transform group-hover:translate-x-1" /></span>
-                </span>
-              </Link>
-            </li>
-          ))}
+          {events.map((e) => <EventCard key={e.eventId} e={e} />)}
           <li>
             <Link to="/events/new" className="flex h-full min-h-44 flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-muted/40 p-6 text-xl font-bold text-ink no-underline hover:border-berry hover:bg-white">
               <span className="grid size-14 place-items-center rounded-full bg-berry text-white"><Plus aria-hidden /></span>Create an exchange

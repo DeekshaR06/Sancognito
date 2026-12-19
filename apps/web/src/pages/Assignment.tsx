@@ -4,10 +4,12 @@ import { Check as Tick } from "lucide-react";
 import { useState } from "react";
 import { api, useAssignment, useRefresh } from "../api";
 import { Gift } from "../components/Gift";
+import { ModeToggle } from "../components/ModePicker";
 import { RecipientDetails } from "../components/RecipientCard";
 import { Columns } from "../components/Shell";
 import { Button, Card, CardTitle, Confirm, Empty, ErrorMessage, Loading } from "../components/ui";
 import { day, GIFT_LABEL, inDays, range } from "../lib/format";
+import { setLocalMode, useExchangeMode } from "../lib/mode";
 import { useEventCtx } from "./EventLayout";
 
 /** Remembers that this present was opened without storing the name on the device. */
@@ -35,8 +37,15 @@ function Match({ a, myRange }: { a: MyAssignment; myRange?: [number, number] }) 
   const [phase, setPhase] = useState<"wrapped" | "opening" | "open">(read(key) === value ? "open" : "wrapped");
   const [asking, setAsking] = useState(false);
   const refresh = useRefresh(event.eventId);
-  const at = GIFT_STATUS_ORDER.indexOf(a.giftStatus);
-  const next = GIFT_STATUS_ORDER[at + 1];
+  const mode = useExchangeMode(event);
+  const nearby = mode === "NEARBY";
+  const steps = nearby ? GIFT_STATUS_ORDER.slice(0, 2) : GIFT_STATUS_ORDER;
+  const labelFor = (s: typeof GIFT_STATUS_ORDER[number]) =>
+    nearby && s === "PURCHASED" ? "Ready to hand over" : GIFT_LABEL[s];
+  const rawAt = GIFT_STATUS_ORDER.indexOf(a.giftStatus);
+  const at = nearby ? Math.min(rawAt, 1) : rawAt;
+  const done = nearby ? rawAt >= 1 : a.giftStatus === "DELIVERED";
+  const next = nearby ? (rawAt === 0 ? "PURCHASED" : undefined) : GIFT_STATUS_ORDER[rawAt + 1];
   const move = useMutation({ mutationFn: () => api.setGiftStatus(event.eventId, next!), onSuccess: async () => { await refresh(); setAsking(false); } });
   const running = event.status === "DRAWN" || event.status === "RECOVERY_PENDING";
 
@@ -76,25 +85,32 @@ function Match({ a, myRange }: { a: MyAssignment; myRange?: [number, number] }) 
         </>}
         side={
           <Card>
-            <CardTitle hint={<>Gifts should arrive by {day(event.deliveryDeadline)}, {inDays(event.deliveryDeadline)}.</>}>Your gift</CardTitle>
+            <CardTitle hint={nearby ? <>Bring your gift on {day(event.deliveryDeadline)}, {inDays(event.deliveryDeadline)}.</> : <>Gifts should arrive by {day(event.deliveryDeadline)}, {inDays(event.deliveryDeadline)}.</>}>Your gift</CardTitle>
+            {!event.mode && (
+              <div className="mb-5">
+                <ModeToggle value={mode} onChange={(m) => setLocalMode(event.eventId, m)} />
+              </div>
+            )}
             <ol>
-              {GIFT_STATUS_ORDER.map((s, i) => (
-                <li key={s} aria-current={i === at ? "step" : undefined} className="relative flex items-center gap-4 pb-5 last:pb-0">
-                  {i < 3 && <span aria-hidden className={`absolute top-8 bottom-0 left-[15px] w-0.5 ${i < at ? "bg-pine" : "bg-line"}`} />}
-                  <span aria-hidden className={`relative grid size-8 place-items-center rounded-full font-bold ${i < at || a.giftStatus === "DELIVERED" ? "bg-pine text-white" : i === at ? "bg-berry text-white" : "bg-frost text-muted"}`}>{i < at || a.giftStatus === "DELIVERED" ? <Tick className="size-5" /> : i + 1}</span>
-                  <span className={i === at ? "font-bold" : "text-muted"}>{GIFT_LABEL[s]}</span>
+              {steps.map((s, i) => (
+                <li key={s} aria-current={!done && i === at ? "step" : undefined} className="relative flex items-center gap-4 pb-5 last:pb-0">
+                  {i < steps.length - 1 && <span aria-hidden className={`absolute top-8 bottom-0 left-[15px] w-0.5 ${i < at ? "bg-pine" : "bg-line"}`} />}
+                  <span aria-hidden className={`relative grid size-8 place-items-center rounded-full font-bold ${i < at || done ? "bg-pine text-white" : i === at ? "bg-berry text-white" : "bg-frost text-muted"}`}>{i < at || done ? <Tick className="size-5" /> : i + 1}</span>
+                  <span className={!done && i === at ? "font-bold" : "text-muted"}>{labelFor(s)}</span>
                 </li>
               ))}
             </ol>
-            {next && running && <Button className="mt-5 w-full" onClick={() => setAsking(true)}>Mark as {GIFT_LABEL[next].toLowerCase()}</Button>}
-            {!next && <p className="mt-5 rounded-xl bg-mint px-4 py-3 font-semibold">Done! You made someone's Christmas.</p>}
+            {next && running && <Button className="mt-5 w-full" onClick={() => setAsking(true)}>Mark as {labelFor(next).toLowerCase()}</Button>}
+            {!next && <p className="mt-5 rounded-xl bg-mint px-4 py-3 font-semibold">{nearby ? "All set! Just bring your gift when you meet up." : "Done! You made someone's Christmas."}</p>}
             <p className="mt-4 text-muted">The organizer sees only how many gifts are at each step, not which one is yours.</p>
           </Card>
         }
       />
       {asking && next && (
-        <Confirm title={`Mark as ${GIFT_LABEL[next].toLowerCase()}?`} action="Yes, update it" busy={move.isPending} error={move.error} onConfirm={() => move.mutate()} onClose={() => { setAsking(false); move.reset(); }}>
-          You can only move forward, so do this once it is true. It also protects your match if someone leaves later.
+        <Confirm title={`Mark as ${labelFor(next).toLowerCase()}?`} action="Yes, update it" busy={move.isPending} error={move.error} onConfirm={() => move.mutate()} onClose={() => { setAsking(false); move.reset(); }}>
+          {nearby
+            ? "Do this once you have bought or prepared the gift. It protects your match if someone leaves later."
+            : "You can only move forward, so do this once it is true. It also protects your match if someone leaves later."}
         </Confirm>
       )}
     </>

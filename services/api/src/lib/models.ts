@@ -1,5 +1,5 @@
 // OWNER: Part B. Shapes of the items stored in the single DynamoDB table.
-import type { EventStatus, GiftStatus, ParticipantStatus, Profile, RevealStatus } from "@santashift/contracts";
+import type { EventStatus, ExchangeMode, GiftStatus, ParticipantStatus, Profile, RevealStatus } from "@santashift/contracts";
 
 export type Item = { pk: string; sk: string; [k: string]: unknown };
 
@@ -8,6 +8,7 @@ export interface EventMeta extends Item {
   registrationClosesOn: string; drawDate: string; deliveryDeadline: string; revealDate: string;
   status: EventStatus; revealStatus: RevealStatus; revealedAt?: string;
   drawVersion: number; stateVersion: number; createdAt: string;
+  mode?: ExchangeMode;
 }
 export interface MemberItem extends Item {
   userId: string; displayName: string; city?: string; status: ParticipantStatus;

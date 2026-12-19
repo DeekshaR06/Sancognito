@@ -11,6 +11,7 @@ export function toEvent(m: EventMeta, userId: string): Event {
     registrationClosesOn: m.registrationClosesOn, drawDate: m.drawDate, deliveryDeadline: m.deliveryDeadline,
     revealDate: m.revealDate, status: m.status, revealStatus: m.revealStatus, revealedAt: m.revealedAt,
     drawVersion: m.drawVersion, isOrganizer: m.organizerId === userId,
+    mode: m.mode ?? "LONG_DISTANCE",
   };
 }
 

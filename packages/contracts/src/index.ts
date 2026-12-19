@@ -5,6 +5,9 @@ import { z } from "zod";
 const money = z.number().int().min(0).max(10_000_000);
 const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
 
+export const ExchangeModeSchema = z.enum(["NEARBY", "LONG_DISTANCE"]);
+export type ExchangeMode = z.infer<typeof ExchangeModeSchema>;
+
 export const EventStatusSchema = z.enum([
   "REGISTRATION_OPEN", "REGISTRATION_CLOSED", "DRAWN", "RECOVERY_PENDING", "COMPLETED", "CANCELLED",
 ]);
@@ -42,6 +45,7 @@ export const CreateEventSchema = z
     deliveryDeadline: dateStr,
     revealDate: dateStr,
     organizerPlays: z.boolean(),
+    mode: ExchangeModeSchema.optional(),
   })
   .refine((e) => e.minBudget <= e.maxBudget, { message: "minBudget must be <= maxBudget", path: ["maxBudget"] })
   .refine(
@@ -65,6 +69,7 @@ export const EventSchema = z.object({
   revealedAt: z.string().optional(),
   drawVersion: z.number().int().min(0),
   isOrganizer: z.boolean(),
+  mode: ExchangeModeSchema.optional(),
 });
 export type Event = z.infer<typeof EventSchema>;
 

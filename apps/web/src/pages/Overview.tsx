@@ -4,8 +4,10 @@ import { Countdown } from "../components/Countdown";
 import { Journey } from "../components/Journey";
 import { Columns } from "../components/Shell";
 import { LightString } from "../components/LightString";
-import { ButtonLink, Card, CardTitle, ErrorMessage, Loading } from "../components/ui";
+import { ModeToggle } from "../components/ModePicker";
+import { Badge, ButtonLink, Card, CardTitle, ErrorMessage, Loading } from "../components/ui";
 import { day, inDays, MISSING_LABEL, PERSON_STATUS, todayIST, when } from "../lib/format";
+import { MODE_INFO, setLocalMode, useExchangeMode } from "../lib/mode";
 import { useEventCtx, type EventCtx } from "./EventLayout";
 
 // Same news as the backend sends, using the names of the pages in this app.
@@ -47,9 +49,11 @@ export default function Overview() {
   const next = nextStep(ctx);
   const people = (members.data ?? []).filter((m) => m.status !== "WITHDRAWN");
   const ready = people.filter((m) => m.status === "READY").length;
+  const mode = useExchangeMode(event);
+  const nearby = mode === "NEARBY";
   const dates = [
     ["Wishlists due", event.registrationClosesOn], ["Draw day", event.drawDate],
-    ["Gifts delivered", event.deliveryDeadline], ["Reveal day", event.revealDate],
+    [nearby ? "Gift swap day" : "Gifts delivered", event.deliveryDeadline], ["Reveal day", event.revealDate],
   ] as const;
   const today = todayIST();
   const upcoming = dates.findIndex(([, d]) => d >= today);
@@ -86,6 +90,14 @@ export default function Overview() {
             <ul className="grid gap-4">{notes.data.map((n) => <li key={n.id}><p className="font-semibold">{NEWS[n.type] ?? n.message}</p><p className="text-base text-muted">{when(n.createdAt)}</p></li>)}</ul>
           </Card>
         )}
+        <Card>
+          <CardTitle hint={MODE_INFO[mode].description}>Exchange mode</CardTitle>
+          {event.mode ? (
+            <Badge tone="frost">{MODE_INFO[mode].title}</Badge>
+          ) : (
+            <ModeToggle value={mode} onChange={(m) => setLocalMode(event.eventId, m)} />
+          )}
+        </Card>
         <Card>
           <CardTitle>Important dates</CardTitle>
           <ol>
