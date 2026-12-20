@@ -74,8 +74,8 @@ export default function Landing() {
           <ButtonLink to={user ? "/dashboard" : "/login"} variant="night" className="shrink-0 whitespace-nowrap px-5">{user ? "My exchanges" : "Log in"}</ButtonLink>
         </header>
         <section className="mx-auto flex w-full max-w-3xl flex-col items-center gap-5 px-5 pt-6 text-center md:pt-8">
-          <h1 className="text-[clamp(2.6rem,5.8vw,4.6rem)] leading-[1.04] tracking-tight">One Christmas, <br />many cities</h1>
-          <p className="max-w-md text-lg text-balance md:text-xl">A Secret Santa for friends who live far apart, with gifts they will truly love.</p>
+          <h1 className="text-[clamp(2.6rem,5.8vw,4.6rem)] leading-[1.04] tracking-tight">Good friends, <br />near or far</h1>
+          <p className="max-w-md text-lg text-balance md:text-xl">A thoughtful Secret Santa for the people who make anywhere feel like home.</p>
           <div className="flex flex-wrap justify-center gap-3 pt-1">
             <ButtonLink to={user ? "/events/new" : "/register"} variant="lamp">Create an exchange</ButtonLink>
             <Button variant="night" onClick={() => setJoining(true)}>I have an invite</Button>

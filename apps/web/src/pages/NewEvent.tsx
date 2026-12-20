@@ -36,7 +36,7 @@ export default function NewEvent() {
     onSuccess: async ({ eventId }, vars) => {
       setLocalMode(eventId, vars.mode ?? "LONG_DISTANCE");
       await refresh();
-      navigate(`/events/${eventId}/organizer`, { replace: true });
+      navigate(`/events/${eventId}/${vars.organizerPlays ? "onboarding" : "organizer"}`, { replace: true });
     },
   });
   const money = { valueAsNumber: true };

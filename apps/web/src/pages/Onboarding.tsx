@@ -147,6 +147,7 @@ function Wizard() {
           {done ? <p className="mt-2 text-lg">Your wishlist is finished and you are ready for the draw. You can change anything until registration closes.</p>
             : <ul className="mt-3 list-disc pl-5 text-lg">{save.data?.missing.map((m) => <li key={m}>{MISSING_LABEL[m] ?? m}</li>)}</ul>}
           <div className="mt-6 flex flex-wrap gap-3">
+            <ButtonLink to="../organizer">Continue to invites</ButtonLink>
             <ButtonLink to="../privacy">See what my Santa can see</ButtonLink>
             <Button variant="outline" onClick={() => go(0)}>Edit my answers</Button>
           </div>
