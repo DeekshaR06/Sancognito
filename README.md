@@ -1,6 +1,6 @@
 <div align="center">
   <img src="apps/web/public/sancognito-logo.png" alt="Sancognito logo" width="180" />
-  <h1>Sancognito <small>(SantaShift)</small></h1>
+  <h1>Sancognito <small></small></h1>
   <p><em>A fairer draw. A thoughtful gift. A better Christmas connection.</em></p>
   <p>
     A privacy-first, budget-aware Secret Santa web app for friends near or far,<br />
@@ -8,7 +8,6 @@
   </p>
 </div>
 
-> **Naming note:** The web application is branded **Sancognito**, while the repository, npm workspaces, and AWS CloudFormation/SAM stack use the project name **SantaShift**.
 
 ---
 
@@ -216,17 +215,6 @@ All **29 endpoints** are implemented in [services/api/src/routes.ts](services/ap
   - `@santashift/matching`: 50 passed (3 files, including brute-force checks and 26-/40-person mutual-nomination stress tests)
 - **Live AWS API E2E (`npm run e2e -w @santashift/e2e`):** 10/10 passing across `b/smoke.test.ts` and `c/smoke.test.ts` against the deployed API (see [docs/TESTING.md](docs/TESTING.md) and [docs/API_STATUS.md](docs/API_STATUS.md)).
 
-### Known limitations
-- **Invite delivery:** Invitations are private links shared manually by the organizer (no automated email sending).
-- **Exchange mode storage:** `NEARBY` / `LONG_DISTANCE` falls back to browser `localStorage` when not returned by the API.
-- **Organizer-blind scope:** Blindness is enforced at the application/API layer; the AWS account owner still has database access.
-- **Scale & optimality:** Matching is brute-force cross-checked up to 7 participants and stress-tested up to 40; beyond 40 participants, lexicographic priority separation is not guaranteed. No formal load test has been run.
-- **Auth & CORS defaults:** `AllowedOrigin` defaults to `*` until tightened to the Amplify domain; `ALLOW_USER_PASSWORD_AUTH` is enabled on the Cognito app client for synthetic E2E testing.
-- **TTL lag:** DynamoDB TTL deletion typically runs within ~48 hours after expiry.
-- **Not yet verified on live AWS:** Event deletion, self-data deletion, TTL expiry, close exchange, participant removal, and recovery cancel are currently verified by in-memory tests only.
-- **Out of scope:** Anonymous Q&A, gift reservation, one-phone mode, group gifting, marketplace/couriers, and localization.
-
----
 
 ## Documentation
 
